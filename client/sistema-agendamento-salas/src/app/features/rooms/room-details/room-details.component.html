@@ -1,0 +1,106 @@
+<div class="details-modal-overlay" (click)="onClose()">
+  <div class="room-details-container" (click)="$event.stopPropagation()">
+    <div class="room-details-header">
+      <h2>{{ room.name }}</h2>
+      <button class="close-btn" (click)="onClose()" aria-label="Fechar">&times;</button>
+    </div>
+    
+    <div class="room-details-content">
+      <!-- Informações Básicas -->
+      <section class="room-info-section">
+        <h3>Informações</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Capacidade:</span>
+            <span class="info-value">{{ room.capacity }} pessoa{{ room.capacity !== 1 ? 's' : '' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Bloco:</span>
+            <span class="info-value">{{ room.building }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Andar:</span>
+            <span class="info-value">{{ room.floor }}</span>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Recursos -->
+      <section class="room-resources-section" *ngIf="room.resources && room.resources.length > 0">
+        <h3>Recursos</h3>
+        <div class="resources-grid">
+          <div *ngFor="let resource of room.resources" class="resource-item">
+            <i [ngClass]="resource.iconClass" class="resource-icon"></i>
+            <span class="resource-name">{{ resource.name }}</span>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Avaliações -->
+      <section class="room-ratings-section">
+        <h3>Avaliações</h3>
+        
+        <div *ngIf="isLoading" class="loading-message">
+          Carregando avaliações...
+        </div>
+        
+        <div *ngIf="!isLoading && ratings.length === 0" class="no-ratings">
+          <p>Nenhuma avaliação ainda. Seja o primeiro a avaliar!</p>
+        </div>
+        
+        <div *ngIf="!isLoading && ratings.length > 0">
+          <!-- Média de avaliações -->
+          <div class="average-rating">
+            <div class="average-stars">
+              {{ getStarFilled(averageRating) }}
+            </div>
+            <div class="average-text">
+              <strong>{{ averageRating | number: '1.1-1' }}</strong> de 5 estrelas
+              <span class="rating-count">({{ ratings.length }} {{ ratings.length === 1 ? 'avaliação' : 'avaliações' }})</span>
+            </div>
+          </div>
+          
+          <!-- Distribuição de notas -->
+          <div class="rating-distribution">
+            <h4>Distribuição de Avaliações</h4>
+            <div class="distribution-bar" *ngFor="let dist of ratingDistribution">
+              <div class="star-level">
+                <span>{{ dist.star }}⭐</span>
+              </div>
+              <div class="bar-container">
+                <div 
+                  class="bar-fill" 
+                  [style.width.%]="getPercentage(dist.count)"
+                  [style.background]="getBarColor(dist.star)"
+                ></div>
+              </div>
+              <div class="count">{{ dist.count }}</div>
+            </div>
+          </div>
+          
+          <!-- Lista de avaliações -->
+          <div class="ratings-list">
+            <h4>Todas as Avaliações</h4>
+            <div *ngFor="let rating of ratings" class="rating-item">
+              <div class="rating-header">
+                <div class="rating-author">
+                  <strong>{{ rating.user.name }}</strong>
+                </div>
+                <div class="rating-date">
+                  {{ formatDate(rating.createdAt) }}
+                </div>
+              </div>
+              <div class="rating-stars">
+                <span *ngFor="let star of [1, 2, 3, 4, 5]" class="star" [class.filled]="rating.score >= star">
+                  ⭐
+                </span>
+                <span class="rating-score">{{ rating.score }}/5</span>
+              </div>
+              <p *ngIf="rating.comment" class="rating-comment">{{ rating.comment }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

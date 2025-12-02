@@ -1,0 +1,157 @@
+<div class="container mx-auto">
+  <h1 class="text-3xl font-bold text-gray-800 mb-6">Meus Agendamentos</h1>
+
+  <div *ngIf="isLoading" class="text-center text-gray-500">Carregando...</div>
+  <div
+    *ngIf="errorMessage"
+    class="p-4 text-center bg-red-100 text-red-800 rounded-md"
+  >
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="!isLoading && !errorMessage">
+    <section class="mb-12">
+      <h2 class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-2">
+        Próximos Agendamentos
+      </h2>
+      <div
+        *ngIf="upcomingBookings.length > 0; else noUpcoming"
+        class="space-y-4"
+      >
+        <div
+          *ngFor="let booking of upcomingBookings"
+          class="bg-white p-5 rounded-lg shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+        >
+          <div class="flex-grow">
+            <div class="flex items-center gap-4">
+              <p class="font-bold text-xl text-indigo-700">
+                {{ booking.room.name }}
+              </p>
+              <span
+                class="px-2 py-1 text-xs font-semibold rounded-full"
+                [ngClass]="{
+                  'bg-yellow-200 text-yellow-800': booking.status === 'PENDING',
+                  'bg-green-200 text-green-800':
+                    booking.status === 'CONFIRMED',
+                  'bg-red-200 text-red-800': booking.status === 'CANCELED'
+                }"
+              >
+                {{ booking.status | bookingStatus }}
+              </span>
+            </div>
+            <p class="text-gray-600">
+              <strong>Data:</strong>
+              {{ booking.startTime | date : "fullDate" : "" : "pt-BR" }}
+            </p>
+            <p class="text-gray-600">
+              <strong>Horário:</strong>
+              {{ booking.startTime | date : "HH:mm" }} -
+              {{ booking.endTime | date : "HH:mm" }}
+            </p>
+            <p *ngIf="booking.purpose" class="text-gray-500 text-sm mt-1">
+              <strong>Motivo:</strong> {{ booking.purpose }}
+            </p>
+            <div
+              *ngIf="isCheckInTime(booking) && booking.status === 'PENDING'"
+              class="text-sm text-yellow-600 font-semibold mt-2"
+            >
+              Check-in disponível!
+            </div>
+            <div
+              *ngIf="booking.status === 'CONFIRMED'"
+              class="text-sm text-green-600 font-semibold mt-2"
+            >
+              Check-in realizado com sucesso!
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <button
+              *ngIf="isCheckInTime(booking) && booking.status === 'PENDING'"
+              (click)="checkIn(booking.id)"
+              class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
+            >
+              Check-in
+            </button>
+
+            <button
+              *ngIf="isExtensionAvailable(booking)"
+              (click)="extendBooking(booking)"
+              class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+            >
+              Estender
+            </button>
+
+            <button
+              (click)="cancelBooking(booking.id)"
+              class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+      <ng-template #noUpcoming>
+        <p class="text-gray-500 italic">
+          Você não possui agendamentos futuros.
+        </p>
+      </ng-template>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-2">
+        Histórico
+      </h2>
+      <div *ngIf="pastBookings.length > 0; else noPast" class="space-y-3">
+        <div
+          *ngFor="let booking of pastBookings"
+          class="bg-gray-50 p-4 rounded-lg shadow-sm opacity-80"
+        >
+          <div class="flex justify-between items-start">
+            <div class="flex-grow">
+              <p class="font-semibold text-lg text-gray-600">
+                {{ booking.room.name }}
+              </p>
+              <p class="text-gray-500 text-sm">
+                Realizado em: {{ booking.startTime | date : "dd/MM/yyyy" }} das
+                {{ booking.startTime | date : "HH:mm" }} às
+                {{ booking.endTime | date : "HH:mm" }}
+              </p>
+            </div>
+            <button
+              *ngIf="!roomsRated.has(booking.room.id)"
+              (click)="openRatingModal(booking.room.id, booking.room.name)"
+              class="ml-4 px-3 py-1 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+            >
+              Avaliar
+            </button>
+          </div>
+        </div>
+      </div>
+      <ng-template #noPast>
+        <p class="text-gray-500 italic">
+          Você não possui agendamentos em seu histórico.
+        </p>
+      </ng-template>
+    </section>
+  </div>
+</div>
+
+<!-- Modal de Avaliação -->
+<div *ngIf="isRatingModalOpen && selectedRoomId">
+  <app-rating-form
+    [roomId]="selectedRoomId!"
+    [roomName]="selectedRoomName"
+    (close)="closeRatingModal()"
+    (saveSuccess)="onRatingSuccess()"
+  ></app-rating-form>
+</div>
+
+<!-- Modal de Extensão de Reserva -->
+<div *ngIf="isExtensionModalOpen && selectedBookingForExtension">
+  <app-booking-extension-modal
+    [booking]="selectedBookingForExtension"
+    (close)="closeExtensionModal()"
+    (bookingExtended)="onBookingExtended($event)"
+  ></app-booking-extension-modal>
+</div>

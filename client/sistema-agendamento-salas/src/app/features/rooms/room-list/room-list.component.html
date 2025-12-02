@@ -1,0 +1,172 @@
+<div class="container mx-auto p-6 bg-gray-50 min-h-screen">
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-4xl font-extrabold text-gray-800">Escolha uma Sala</h1>
+    <button
+      *ngIf="isUserAdmin"
+      (click)="openAddModal()"
+      class="px-6 py-3 font-semibold text-white bg-indigo-600 rounded-lg shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300 ease-in-out"
+    >
+      + Adicionar Nova Sala
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="text-center p-8 bg-white rounded-lg shadow-md">
+    <p class="text-gray-500 text-lg">Verificando disponibilidade...</p>
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto mt-4"></div>
+  </div>
+  
+  <div *ngIf="!isLoading && rooms.length === 0" class="p-6 text-center bg-yellow-100 text-yellow-800 rounded-lg shadow-md">
+    <p class="text-lg">Nenhuma sala cadastrada no sistema.</p>
+  </div>
+
+  <div *ngIf="!isLoading && rooms.length > 0">
+    <div class="bg-white p-6 rounded-lg shadow-xl">
+      
+      <div class="flex flex-wrap items-end gap-6 border-b border-gray-200 pb-6 mb-6">
+        <div class="flex items-end gap-4">
+          <div>
+            <label for="date-filter" class="text-sm font-medium text-gray-600">Data</label>
+            <input type="date" id="date-filter" [(ngModel)]="selectedDate" (change)="onDateTimeChange()" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label for="start-time-filter" class="text-sm font-medium text-gray-600">Início</label>
+            <input type="time" id="start-time-filter" [(ngModel)]="startTime" (change)="onDateTimeChange()" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label for="end-time-filter" class="text-sm font-medium text-gray-600">Fim</label>
+            <input type="time" id="end-time-filter" [(ngModel)]="endTime" (change)="onDateTimeChange()" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <div class="w-px h-10 bg-gray-300"></div>
+        <div>
+          <label for="block-select" class="text-sm font-medium text-gray-600">Bloco</label>
+          <select id="block-select" (change)="onBlockSelect($event)" class="mt-1 block w-full px-4 py-2 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="">-- Selecione --</option>
+            <option *ngFor="let block of availableBlocks" [value]="block">{{ block }}</option>
+          </select>
+        </div>
+        <div *ngIf="selectedBlock">
+          <label class="text-sm font-medium text-gray-600">Andar</label>
+          <div class="flex mt-1">
+            <button *ngFor="let floor of availableFloors"
+                    (click)="onFloorSelect(floor)"
+                    [ngClass]="{'bg-indigo-600 text-white': selectedFloor === floor, 'bg-gray-100 text-gray-700 hover:bg-gray-200 border-gray-300': selectedFloor !== floor}"
+                    class="px-4 py-2 border-t border-b border-l first:rounded-l-md last:rounded-r-md last:border-r transition duration-200">
+              {{ floor }}
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="min-h-[400px]">
+        <div *ngIf="!selectedBlock" class="h-full flex items-center justify-center p-8 text-center bg-blue-50 text-blue-800 rounded-lg">
+          <p class="text-lg font-medium">Selecione um bloco para começar.</p>
+        </div>
+        <div *ngIf="selectedBlock && !selectedFloor && availableFloors.length > 0" class="h-full flex items-center justify-center p-8 text-center bg-blue-50 text-blue-800 rounded-lg">
+          <p class="text-lg font-medium">Selecione um andar para visualizar as salas.</p>
+        </div>
+        <div *ngIf="selectedBlock && selectedFloor">
+          <div *ngIf="isLayoutDefined">
+            <div *ngIf="filteredRooms.length > 0">
+              <div class="grid bg-gray-200 border border-gray-300 rounded-lg overflow-hidden relative" [style.grid-template-rows]="'repeat(' + currentLayout.rows + ', 6rem)'" [style.grid-template-columns]="'repeat(' + currentLayout.cols + ', 1fr)'">
+                <div *ngFor="let room of filteredRooms"
+                    class="relative z-10 border-r border-b border-gray-300"
+                    [style.grid-row]="room.gridRow"
+                    [style.grid-column]="room.gridCol">
+                  <div class="w-full h-full flex flex-col">
+                    <button (click)="openBookingModal(room.id)"
+                            [disabled]="room.status === 'ocupada'"
+                            class="flex-1 w-full flex flex-col items-center justify-center p-1 font-bold text-white text-xs text-center"
+                            [ngClass]="{
+                              'bg-green-600 hover:bg-green-700': room.status !== 'ocupada',
+                              'bg-red-600 cursor-not-allowed': room.status === 'ocupada'
+                            }"
+                            [title]="room.name + ' - Cap: ' + room.capacity">
+                      
+                      <div class="mb-1">{{ room.name }}</div>
+                      
+                      <div class="flex gap-1 text-sm">
+                        <i *ngFor="let resource of room.resources" 
+                           [ngClass]="resource.iconClass" 
+                           [title]="resource.name"></i>
+                      </div>
+                    </button>
+                    
+                    <button (click)="openRoomDetails(room)"
+                            class="w-full py-1 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors">
+                      Detalhes
+                    </button>
+                  </div>
+                </div>
+                <div class="bg-gray-300 absolute inset-0 z-0" [style.grid-row-start]="1" [style.grid-row-end]="currentLayout.rows + 1" [style.grid-column-start]="currentLayout.mainCorridorCol" [style.grid-column-end]="currentLayout.mainCorridorCol + 1"></div>
+                <div class="bg-gray-300 absolute inset-0 z-0" [style.grid-column-start]="1" [style.grid-column-end]="currentLayout.cols + 1" [style.grid-row-start]="currentLayout.mainCorridorRow" [style.grid-row-end]="currentLayout.mainCorridorRow + 1"></div>
+                <ng-container *ngIf="currentLayout.quadrantCorridorCols"><div *ngFor="let col of currentLayout.quadrantCorridorCols" class="bg-gray-300 absolute inset-0 z-0" [style.grid-row-start]="1" [style.grid-row-end]="currentLayout.rows + 1" [style.grid-column-start]="col" [style.grid-column-end]="col + 1"></div></ng-container>
+                <ng-container *ngIf="currentLayout.quadrantCorridorRows"><div *ngFor="let row of currentLayout.quadrantCorridorRows" class="bg-gray-300 absolute inset-0 z-0" [style.grid-column-start]="1" [style.grid-column-end]="currentLayout.cols + 1" [style.grid-row-start]="row" [style.grid-row-end]="row + 1"></div></ng-container>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="!isLayoutDefined">
+            <div class="p-4 bg-orange-100 text-orange-800 rounded-lg border border-orange-200 mb-4"><p class="font-semibold">Aviso: A planta baixa para este andar ainda não foi configurada.</p></div>
+            <ul class="space-y-2"><li *ngFor="let room of filteredRooms" class="p-4 bg-white rounded-md shadow-sm flex justify-between items-center"><span>{{ room.name }} (Capacidade: {{ room.capacity }})</span> <span [ngClass]="{'text-green-600': room.status !== 'ocupada', 'text-red-600': room.status === 'ocupada'}">{{ room.status | titlecase }}</span></li></ul>
+          </div>
+          <div *ngIf="filteredRooms.length === 0" class="h-full flex items-center justify-center p-8 text-center bg-yellow-50 text-yellow-800 rounded-lg border border-yellow-200">
+            <p class="text-lg font-medium">Nenhuma sala encontrada para os filtros selecionados.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="mt-8 bg-white p-4 rounded-lg shadow-md">
+      <h3 class="text-lg font-semibold text-gray-700 mb-3 text-center">Legenda</h3>
+      <div class="flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
+        <div class="flex items-center gap-2">
+          <div class="w-4 h-4 rounded-full bg-green-600"></div>
+          <span class="text-sm text-gray-600">Disponível</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-4 h-4 rounded-full bg-red-600"></div>
+          <span class="text-sm text-gray-600">Ocupada</span>
+        </div>
+        <div class="w-px h-6 bg-gray-300 hidden md:block"></div>
+        <div class="flex items-center gap-2">
+          <i class="fas fa-tv text-gray-600"></i>
+          <span class="text-sm text-gray-600">Televisão</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <i class="fas fa-snowflake text-gray-600"></i>
+          <span class="text-sm text-gray-600">Ar-Condicionado</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <i class="fas fa-video text-gray-600"></i>
+          <span class="text-sm text-gray-600">Projetor</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <i class="fas fa-chalkboard-user text-gray-600"></i>
+          <span class="text-sm text-gray-600">Quadro Branco</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <i class="fas fa-desktop text-gray-600"></i>
+          <span class="text-sm text-gray-600">Computador</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <i class="fas fa-camera text-gray-600"></i>
+          <span class="text-sm text-gray-600">Câmera de Web</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <i class="fas fa-wifi text-gray-600"></i>
+          <span class="text-sm text-gray-600">Wi-Fi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-room-form *ngIf="isModalOpen" [room]="currentRoom" (close)="closeModal()" (save)="onSaveRoom($event)"></app-room-form>
+<app-booking-form *ngIf="isBookingModalOpen && selectedRoomForBookingId" [roomId]="selectedRoomForBookingId" (close)="closeBookingModal()" (saveSuccess)="onBookingSuccess()"></app-booking-form>
+
+<!-- Modal de Detalhes da Sala -->
+<app-room-details 
+  *ngIf="selectedRoomForDetails" 
+  [room]="selectedRoomForDetails" 
+  (close)="closeRoomDetails()">
+</app-room-details>

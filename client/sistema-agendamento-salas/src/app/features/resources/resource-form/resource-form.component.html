@@ -1,0 +1,60 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60" (click)="onCancel()">
+  <div class="relative w-full max-w-lg p-8 bg-white rounded-lg shadow-xl" (click)="$event.stopPropagation()">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">
+      {{ isEditMode ? 'Editar Recurso' : 'Adicionar Novo Recurso' }}
+    </h2>
+
+    <form [formGroup]="resourceForm" (ngSubmit)="onSubmit()">
+      <div class="mb-4">
+        <label for="name" class="block text-sm font-medium text-gray-700">Nome do Recurso</label>
+        <input 
+          id="name" 
+          type="text" 
+          formControlName="name" 
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        >
+      </div>
+      
+      <div class="mb-4">
+        <label for="iconClass" class="block text-sm font-medium text-gray-700">Ícone</label>
+        <select 
+          id="iconClass" 
+          formControlName="iconClass" 
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        >
+          <option value="" disabled>Selecione um ícone</option>
+          <option *ngFor="let icon of availableIcons" [value]="icon.class">
+            {{ icon.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="mb-6">
+        <label for="description" class="block text-sm font-medium text-gray-700">Descrição (Opcional)</label>
+        <textarea 
+          id="description" 
+          formControlName="description" 
+          rows="3" 
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        ></textarea>
+      </div>
+
+      <div class="flex justify-end gap-4">
+        <button 
+          type="button" 
+          (click)="onCancel()" 
+          class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+        >
+          Cancelar
+        </button>
+        <button 
+          type="submit" 
+          [disabled]="resourceForm.invalid" 
+          class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 disabled:bg-gray-400"
+        >
+          Salvar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

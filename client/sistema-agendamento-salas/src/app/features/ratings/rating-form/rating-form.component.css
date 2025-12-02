@@ -1,0 +1,221 @@
+/* Modal de Avaliação - CSS Simples e Direto */
+.rating-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+}
+
+.rating-modal-content {
+  background: white;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rating-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 16px 16px 0 0;
+}
+
+.rating-modal-header h2 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.rating-close-button {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  font-size: 1.8rem;
+  color: white;
+  cursor: pointer;
+  padding: 8px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.rating-close-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+.rating-form-group {
+  margin-bottom: 24px;
+  padding: 0 24px;
+}
+
+.rating-form-group label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: #333;
+  font-size: 1.1rem;
+}
+
+/* --- ESTILOS DAS ESTRELAS ATUALIZADOS --- */
+.rating-stars-container {
+  display: flex;
+  flex-direction: row-reverse; /* Inverte a ordem visual das estrelas */
+  gap: 8px;
+  margin-bottom: 8px;
+  justify-content: center;
+}
+
+.rating-star-button {
+  background: none;
+  border: none;
+  font-size: 2.5rem;
+  color: #ddd; /* Cor da estrela 'vazia' */
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s ease-in-out, transform 0.1s ease-in-out;
+}
+
+/* Efeito de hover: Pinta a estrela e as anteriores */
+.rating-stars-container .rating-star-button:hover,
+.rating-stars-container .rating-star-button:hover ~ .rating-star-button {
+  color: #f59e0b; /* Cor da estrela no hover */
+}
+
+/* Mantém a cor da avaliação já selecionada */
+.rating-star-active {
+  color: #ffd700; /* Cor da estrela 'ativa' */
+}
+
+/* Efeito ao clicar */
+.rating-star-button:active {
+  transform: scale(0.9);
+}
+/* --- FIM DOS ESTILOS DAS ESTRELAS --- */
+
+.rating-textarea {
+  width: 100%;
+  padding: 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  resize: vertical;
+  min-height: 120px;
+  transition: all 0.2s;
+  box-sizing: border-box;
+}
+
+.rating-textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.comment-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.rating-error {
+  display: block;
+  color: #e53e3e;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.rating-character-count {
+  display: block;
+  text-align: right;
+  color: #999;
+  font-size: 0.85rem;
+}
+
+.rating-error-message {
+  background: #fed7d7;
+  color: #c53030;
+  padding: 16px;
+  margin: 16px 24px;
+  border-radius: 12px;
+  border: 1px solid #feb2b2;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.rating-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 24px;
+  border-top: 2px solid #e0e0e0;
+  background: #f8f9fa;
+  border-radius: 0 0 16px 16px;
+}
+
+.rating-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 120px;
+}
+
+.rating-btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.rating-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
+
+.rating-btn-primary:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.rating-btn-secondary {
+  background: #6c757d;
+  color: white;
+}
+
+.rating-btn-secondary:hover {
+  background: #545b62;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+}

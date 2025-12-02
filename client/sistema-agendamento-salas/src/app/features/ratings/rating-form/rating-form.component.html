@@ -1,0 +1,65 @@
+<div class="rating-modal-overlay" (click)="onCancel()">
+  <div class="rating-modal-content" (click)="$event.stopPropagation()">
+    <div class="rating-modal-header">
+      <h2>Avaliar Sala: {{ roomName }}</h2>
+      <button class="rating-close-button" (click)="onCancel()">&times;</button>
+    </div>
+
+    <form [formGroup]="ratingForm" (ngSubmit)="onSubmit()">
+      <div class="rating-form-group">
+        <label for="score">Nota</label>
+        <div class="rating-stars-container">
+          <button
+            type="button"
+            *ngFor="let star of [5, 4, 3, 2, 1]"
+            class="rating-star-button"
+            [class.rating-star-active]="ratingForm.get('score')?.value >= star"
+            (click)="setScore(star)"
+            (mouseenter)="hoveredStar = star"
+            (mouseleave)="hoveredStar = 0"
+            [class.rating-star-hover]="hoveredStar >= star"
+          >
+            ★
+          </button>
+        </div>
+        <small *ngIf="ratingForm.get('score')?.invalid && ratingForm.get('score')?.touched" class="rating-error">
+          Selecione uma nota de 1 a 5 estrelas.
+        </small>
+      </div>
+
+      <div *ngIf="ratingForm.get('score')?.value && ratingForm.get('score')?.value < 5" class="rating-form-group">
+        <label for="comment">Ajude-nos a melhorar. Qual foi o problema?</label>
+        <textarea
+          id="comment"
+          formControlName="comment"
+          class="rating-textarea"
+          placeholder="Como foi sua experiência nesta sala?"
+          rows="4"
+        ></textarea>
+        <div class="comment-footer">
+          <small *ngIf="ratingForm.get('comment')?.errors?.['maxlength']" class="rating-error">
+            O comentário não pode ter mais de 500 caracteres.
+          </small>
+          <small class="rating-character-count">
+            {{ ratingForm.get('comment')?.value?.length || 0 }}/500
+          </small>
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage" class="rating-error-message">
+        {{ errorMessage }}
+      </div>
+
+      <div class="rating-modal-footer">
+        <button type="button" class="rating-btn rating-btn-secondary" (click)="onCancel()">
+          Cancelar
+        </button>
+        <button type="submit" class="rating-btn rating-btn-primary" [disabled]="isLoading">
+          <span *ngIf="isLoading">Enviando...</span>
+          <span *ngIf="!isLoading">Avaliar</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+

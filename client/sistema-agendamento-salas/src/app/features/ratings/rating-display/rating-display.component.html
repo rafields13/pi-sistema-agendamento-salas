@@ -1,0 +1,32 @@
+<div class="ratings-section">
+  <h3>Avaliações da Sala</h3>
+  
+  <div *ngIf="isLoading" class="loading">
+    Carregando avaliações...
+  </div>
+
+  <div *ngIf="!isLoading && ratings.length === 0" class="no-ratings">
+    <p>Nenhuma avaliação ainda. Seja o primeiro a avaliar!</p>
+  </div>
+
+  <div *ngIf="!isLoading && ratings.length > 0" class="ratings-list">
+    <div *ngFor="let rating of ratings" class="rating-item">
+      <div class="rating-header">
+        <div class="rating-author">
+          <strong>{{ rating.user.name }}</strong>
+        </div>
+        <div class="rating-date">
+          {{ formatDate(rating.createdAt) }}
+        </div>
+      </div>
+      <div class="rating-stars">
+        <span *ngFor="let star of [1, 2, 3, 4, 5]" class="star" [class.filled]="rating.score >= star">
+          ⭐
+        </span>
+        <span class="rating-score">{{ rating.score }}/5</span>
+      </div>
+      <p *ngIf="rating.comment" class="rating-comment">{{ rating.comment }}</p>
+    </div>
+  </div>
+</div>
+

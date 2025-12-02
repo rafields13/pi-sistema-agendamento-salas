@@ -1,0 +1,45 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60" (click)="closeModal()">
+  <div class="relative w-full max-w-lg p-8 bg-white rounded-lg shadow-xl" (click)="$event.stopPropagation()">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">Estender Reserva</h2>
+    
+    <p class="mb-2"><strong>Sala:</strong> {{ booking.room.name }}</p>
+    <p class="mb-4"><strong>Horário de Término Atual:</strong> {{ booking.endTime | date: 'shortTime' }}</p>
+
+    <form [formGroup]="extensionForm" (ngSubmit)="extendBooking()">
+      <div class="mb-4">
+        <label for="newEndTime" class="block text-sm font-medium text-gray-700">Novo Horário de Término</label>
+        <input 
+          id="newEndTime" 
+          type="time" 
+          formControlName="newEndTime" 
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        >
+      </div>
+
+      <div class="flex justify-end gap-4 mt-6">
+        <button 
+          type="button" 
+          (click)="closeModal()" 
+          class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+        >
+          Cancelar
+        </button>
+        <button 
+          type="submit" 
+          [disabled]="extensionForm.invalid" 
+          class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 disabled:bg-gray-400"
+        >
+          Estender
+        </button>
+      </div>
+    </form>
+
+    <div *ngIf="successMessage" class="mt-4 p-3 text-sm text-green-700 bg-green-100 rounded-md">
+      {{ successMessage }}
+    </div>
+
+    <div *ngIf="errorMessage" class="mt-4 p-3 text-sm text-red-700 bg-red-100 rounded-md">
+      {{ errorMessage }}
+    </div>
+  </div>
+</div>

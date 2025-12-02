@@ -1,0 +1,145 @@
+<!-- Modal container -->
+<div
+  *ngIf="isModal"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.6)]"
+  (click)="onCancel()"
+>
+  <div
+    class="relative w-full max-w-lg p-8 bg-white rounded-lg shadow-xl"
+    (click)="$event.stopPropagation()"
+  >
+    <ng-container *ngTemplateOutlet="formContent"></ng-container>
+  </div>
+</div>
+
+<!-- Page container -->
+<div *ngIf="!isModal" class="p-6 max-w-lg mx-auto">
+  <ng-container *ngTemplateOutlet="formContent"></ng-container>
+</div>
+
+
+<!-- Reusable Form Content -->
+<ng-template #formContent>
+  <h2 class="text-2xl font-bold text-gray-800 mb-6">
+    {{ bookingId ? 'Editar Agendamento' : 'Realizar Agendamento' }}
+  </h2>
+
+  <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+    <!-- Form fields -->
+    <div class="mb-4">
+      <label for="startTime" class="block text-sm font-medium text-gray-700"
+        >Início</label
+      >
+      <input
+        id="startTime"
+        type="datetime-local"
+        formControlName="startTime"
+        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+      />
+      <div
+        *ngIf="
+          bookingForm.get('startTime')?.hasError('required') &&
+          bookingForm.get('startTime')?.touched
+        "
+        class="text-red-600 text-sm mt-1"
+      >
+        O horário de início é obrigatório.
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label for="endTime" class="block text-sm font-medium text-gray-700"
+        >Fim</label
+      >
+      <input
+        id="endTime"
+        type="datetime-local"
+        formControlName="endTime"
+        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+      />
+      <div
+        *ngIf="
+          bookingForm.get('endTime')?.hasError('required') &&
+          bookingForm.get('endTime')?.touched
+        "
+        class="text-red-600 text-sm mt-1"
+      >
+        O horário de término é obrigatório.
+      </div>
+    </div>
+
+    <div
+      *ngIf="
+        bookingForm.hasError('endTimeBeforeStartTime') &&
+        bookingForm.get('endTime')?.touched
+      "
+      class="mb-4 text-red-600 text-sm"
+    >
+      O horário de término deve ser posterior ao de início.
+    </div>
+
+    <div class="mb-6">
+      <label for="purpose" class="block text-sm font-medium text-gray-700"
+        >Motivo (Opcional)</label
+      >
+      <input
+        id="purpose"
+        type="text"
+        formControlName="purpose"
+        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+      />
+    </div>
+
+    <div class="mb-4">
+      <label for="recurrenceType" class="block text-sm font-medium text-gray-700"
+        >Recorrência</label
+      >
+      <select
+        id="recurrenceType"
+        formControlName="recurrenceType"
+        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+      >
+        <option value="NONE">Sem recorrência</option>
+        <option value="WEEKLY">Semanal</option>
+        <option value="BIWEEKLY">Quinzenal</option>
+        <option value="MONTHLY">Mensal</option>
+      </select>
+    </div>
+
+    <div class="mb-4" *ngIf="bookingForm.get('recurrenceType')?.value !== 'NONE'">
+      <label for="recurrenceEndDate" class="block text-sm font-medium text-gray-700"
+        >Data de término da recorrência</label
+      >
+      <input
+        id="recurrenceEndDate"
+        type="datetime-local"
+        formControlName="recurrenceEndDate"
+        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+      />
+    </div>
+
+    <div
+      *ngIf="errorMessage"
+      class="p-3 mb-4 text-sm font-medium text-red-800 bg-red-100 rounded-md"
+    >
+      {{ errorMessage }}
+    </div>
+
+    <div class="flex justify-end space-x-4">
+      <button
+        type="button"
+        (click)="onCancel()"
+        class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        [disabled]="bookingForm.invalid || isLoading"
+        class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 disabled:bg-gray-400"
+      >
+        {{ isLoading ? (bookingId ? 'Salvando...' : 'Agendando...') : (bookingId ? 'Salvar Alterações' : 'Confirmar Agendamento') }}
+      </button>
+    </div>
+  </form>
+</ng-template>

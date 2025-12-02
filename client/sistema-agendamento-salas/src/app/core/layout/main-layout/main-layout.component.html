@@ -1,0 +1,59 @@
+<div class="flex h-screen bg-gray-100">
+  <aside class="w-64 flex-shrink-0 bg-gray-800 text-white">
+    <div class="p-4 text-2xl font-bold">Agendador</div>
+    <nav class="flex flex-col gap-2 mt-6">
+      <a
+        routerLink="/app/dashboard"
+        routerLinkActive="bg-gray-700"
+        class="block px-4 py-2 rounded-md hover:bg-gray-700"
+        *ngIf="false"
+        >Dashboard</a
+      >
+      <a
+        routerLink="/app/salas"
+        routerLinkActive="bg-gray-700"
+        class="block px-4 py-2 rounded-md hover:bg-gray-700"
+        >Salas</a
+      >
+      <a
+        routerLink="/app/catalogo"
+        routerLinkActive="bg-gray-700"
+        class="block px-4 py-2 rounded-md hover:bg-gray-700"
+        >Catálogo</a
+      >
+      <a
+        routerLink="/app/recursos"
+        routerLinkActive="bg-gray-700"
+        class="block px-4 py-2 rounded-md hover:bg-gray-700"
+        *ngIf="isAdmin"
+        >Recursos</a
+      >
+      <a
+        routerLink="/app/meus-agendamentos"
+        routerLinkActive="bg-gray-700"
+        class="block px-4 py-2 rounded-md hover:bg-gray-700"
+        >Meus Agendamentos</a
+      >
+      <a
+        routerLink="/app/meu-painel"
+        routerLinkActive="bg-gray-700"
+        class="block px-4 py-2 rounded-md hover:bg-gray-700"
+        >Meu Painel</a
+      >
+    </nav>
+  </aside>
+  <main class="flex-1 flex flex-col">
+    <header class="flex items-center justify-end p-4 bg-white shadow-md">
+      <span *ngIf="currentUser">Olá, {{ currentUser.name }}!</span>
+      <button
+        (click)="logout()"
+        class="ml-4 px-3 py-1 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700"
+      >
+        Sair
+      </button>
+    </header>
+    <div class="flex-1 p-6 overflow-y-auto">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

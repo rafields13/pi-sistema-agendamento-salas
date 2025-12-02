@@ -1,0 +1,64 @@
+<div class="container mx-auto">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">Gerenciamento de Recursos</h1>
+    <button
+      *ngIf="isUserAdmin"
+      (click)="openAddModal()"
+      class="px-4 py-2 font-semibold text-white bg-indigo-600 rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+    >
+      + Adicionar Novo Recurso
+    </button>
+  </div>
+  <div *ngIf="isLoading" class="text-center">
+    <p class="text-gray-500">Carregando recursos...</p>
+  </div>
+  <div
+    *ngIf="!isLoading && resources.length === 0"
+    class="p-4 text-center bg-yellow-100 text-yellow-800 rounded-md"
+  >
+    Nenhum recurso encontrado.
+  </div>
+  <div
+    *ngIf="!isLoading && resources.length > 0"
+    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+  >
+    <div
+      *ngFor="let resource of resources"
+      class="bg-white rounded-lg shadow-md p-6 flex flex-col justify-between"
+    >
+      <div>
+        <h2 class="text-xl font-bold text-gray-900 mb-2">
+          {{ resource.name }}
+        </h2>
+        <p *ngIf="resource.description" class="text-gray-600 mb-1">
+          Descrição: {{ resource.description }}
+        </p>
+      </div>
+      <div
+        *ngIf="isUserAdmin"
+        class="flex justify-end space-x-2 border-t pt-4 mt-4"
+      >
+        <button
+          (click)="openEditModal(resource)"
+          class="px-3 py-1 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
+        >
+          Editar
+        </button>
+        <button
+          (click)="deleteResource(resource.id)"
+          class="px-3 py-1 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700"
+        >
+          Excluir
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-resource-form
+  *ngIf="isModalOpen"
+  [resource]="currentResource"
+  (close)="closeModal()"
+  (save)="onSaveResource($event)"
+>
+</app-resource-form>

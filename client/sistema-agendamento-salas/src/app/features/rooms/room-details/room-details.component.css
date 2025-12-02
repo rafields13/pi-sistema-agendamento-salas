@@ -1,0 +1,283 @@
+/* Overlay para o modal de detalhes da sala */
+.details-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+/* Contêiner principal do modal (o card branco) */
+.room-details-container {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.room-details-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.room-details-header h2 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.close-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  font-size: 2rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.room-details-content {
+  padding: 1.5rem;
+}
+
+.room-info-section,
+.room-resources-section,
+.room-ratings-section {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.room-ratings-section {
+  border-bottom: none;
+}
+
+.room-info-section h3,
+.room-resources-section h3,
+.room-ratings-section h3 {
+  font-size: 1.25rem;
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-label {
+  font-weight: 500;
+  color: #666;
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.info-value {
+  color: #333;
+  font-size: 1rem;
+}
+
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.resource-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+}
+
+.resource-icon {
+  font-size: 1.25rem;
+  color: #667eea;
+}
+
+.resource-name {
+  font-size: 0.875rem;
+  color: #333;
+}
+
+/* Avaliações */
+.loading-message,
+.no-ratings {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+}
+
+.average-rating {
+  text-align: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.average-stars {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.average-text {
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.average-text strong {
+  font-size: 1.5rem;
+  color: #667eea;
+}
+
+.rating-count {
+  color: #666;
+  font-size: 0.875rem;
+  margin-left: 0.5rem;
+}
+
+.rating-distribution {
+  margin-bottom: 2rem;
+}
+
+.rating-distribution h4 {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  color: #666;
+}
+
+.distribution-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.star-level {
+  width: 40px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.bar-container {
+  flex: 1;
+  height: 24px;
+  background: #e0e0e0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 12px;
+  transition: width 0.5s ease;
+}
+
+.count {
+  min-width: 30px;
+  text-align: right;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.ratings-list h4 {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  color: #666;
+}
+
+.rating-item {
+  background: #f8f9fa;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.rating-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.rating-author {
+  font-weight: 500;
+  color: #333;
+}
+
+.rating-date {
+  color: #666;
+  font-size: 0.875rem;
+}
+
+.rating-stars {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.star {
+  font-size: 1rem;
+  color: #ddd;
+}
+
+.star.filled {
+  color: #ffd700;
+}
+
+.rating-score {
+  margin-left: 0.5rem;
+  font-weight: 500;
+  color: #666;
+}
+
+.rating-comment {
+  margin: 0;
+  color: #555;
+  line-height: 1.5;
+  font-size: 0.875rem;
+}

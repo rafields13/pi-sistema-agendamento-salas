@@ -1,0 +1,91 @@
+<div class="container mx-auto p-6 bg-gray-50 min-h-screen">
+  <h1 class="text-4xl font-extrabold text-gray-800 mb-8">Catálogo de Salas</h1>
+
+  <div class="bg-white p-6 rounded-lg shadow-lg mb-8">
+    <form [formGroup]="filterForm" (ngSubmit)="onSearch()">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        
+        <div>
+          <label for="capacity" class="block text-sm font-medium text-gray-700">Capacidade Mínima</label>
+          <input id="capacity" type="number" formControlName="capacity" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label for="building" class="block text-sm font-medium text-gray-700">Prédio</label>
+          <input id="building" type="text" formControlName="building" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label for="floor" class="block text-sm font-medium text-gray-700">Andar</label>
+          <input id="floor" type="number" formControlName="floor" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        
+        <div class="md:col-span-4">
+          <label class="block text-sm font-medium text-gray-700">Recursos</label>
+          <div class="mt-2 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" formArrayName="resources">
+            <div *ngFor="let resource of resources; let i = index" class="flex items-center">
+              <input [id]="'resource' + i" type="checkbox" [formControlName]="i" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+              <label [for]="'resource' + i" class="ml-2 block text-sm text-gray-900">{{ resource.name }}</label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="mt-6 text-right">
+        <button type="submit" class="px-8 py-3 font-semibold text-white bg-indigo-600 rounded-lg shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300 ease-in-out">
+          Buscar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div *ngIf="rooms$ | async as rooms; else loading">
+    <div *ngIf="rooms.length > 0; else noResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div *ngFor="let room of rooms" class="bg-white rounded-lg shadow-md overflow-hidden transform hover:-translate-y-1 transition-transform duration-300">
+        <div class="p-6">
+          <h3 class="text-2xl font-bold text-gray-900">{{ room.name }}</h3>
+          <p class="text-gray-600 mt-1">{{ room.building }}, Andar {{ room.floor }}</p>
+          <div class="mt-4 flex items-center">
+            <i class="fas fa-users text-gray-500"></i>
+            <span class="ml-2 text-gray-700">{{ room.capacity }} pessoas</span>
+          </div>
+          <div class="mt-4">
+            <h4 class="text-sm font-semibold text-gray-800 mb-2">Recursos:</h4>
+            <div *ngIf="room.resources && room.resources.length > 0; else noResources" class="flex flex-wrap gap-2">
+              <span *ngFor="let resource of room.resources" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                <i [ngClass]="resource.iconClass" class="mr-1.5"></i>
+                {{ resource.name }}
+              </span>
+            </div>
+            <ng-template #noResources>
+              <p class="text-sm text-gray-500">Nenhum recurso extra.</p>
+            </ng-template>
+          </div>
+        </div>
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-200">
+          <button (click)="openRoomDetails(room)" class="w-full text-center px-4 py-2 font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors">
+            Ver Detalhes
+          </button>
+        </div>
+      </div>
+    </div>
+    <ng-template #noResults>
+      <div class="text-center p-8 bg-white rounded-lg shadow-md">
+        <p class="text-gray-500 text-lg">Nenhuma sala encontrada com os filtros selecionados.</p>
+      </div>
+    </ng-template>
+  </div>
+
+  <ng-template #loading>
+    <div class="text-center p-8 bg-white rounded-lg shadow-md">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
+      <p class="text-gray-500 text-lg mt-4">Buscando salas...</p>
+    </div>
+  </ng-template>
+</div>
+
+<app-room-details 
+  *ngIf="selectedRoomForDetails" 
+  [room]="selectedRoomForDetails" 
+  (close)="closeRoomDetails()">
+</app-room-details>

@@ -1,0 +1,88 @@
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.6)]"
+  (click)="onCancel()"
+>
+  <div
+    class="relative w-full max-w-lg p-8 bg-white rounded-lg shadow-xl"
+    (click)="$event.stopPropagation()"
+  >
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">
+      {{ isEditMode ? "Editar Sala" : "Adicionar Nova Sala" }}
+    </h2>
+
+    <form [formGroup]="roomForm" (ngSubmit)="onSubmit()">
+      <div class="mb-4">
+        <label for="name" class="block text-sm font-medium text-gray-700">Nome da Sala</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        />
+        <div *ngIf="roomForm.get('name')?.invalid && roomForm.get('name')?.touched" class="text-red-600 text-sm mt-1">
+          O nome é obrigatório.
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="building" class="block text-sm font-medium text-gray-700">Bloco / Prédio</label>
+        <input
+          id="building"
+          type="text"
+          formControlName="building"
+          placeholder="Ex: Bloco A"
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        />
+        <div *ngIf="roomForm.get('building')?.invalid && roomForm.get('building')?.touched" class="text-red-600 text-sm mt-1">
+          O bloco é obrigatório.
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="floor" class="block text-sm font-medium text-gray-700">Andar</label>
+        <input
+          id="floor"
+          type="number"
+          formControlName="floor"
+          placeholder="Ex: 2"
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        />
+        <div *ngIf="roomForm.get('floor')?.invalid && roomForm.get('floor')?.touched" class="text-red-600 text-sm mt-1">
+          O andar é obrigatório.
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <label for="capacity" class="block text-sm font-medium text-gray-700">Capacidade da Sala</label>
+        <input
+          id="capacity"
+          type="number"
+          formControlName="capacity"
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        />
+        <div *ngIf="roomForm.get('capacity')?.invalid && roomForm.get('capacity')?.touched" class="text-red-600 text-sm mt-1">
+          A capacidade deve ser de no mínimo 1.
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700">Recursos Disponíveis</label>
+        <div class="mt-2 space-y-2" formArrayName="resources">
+          <div *ngFor="let resource of allResources; let i = index" class="flex items-center">
+            <input [formControlName]="i" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded" />
+            <label class="ml-2 block text-sm text-gray-900">{{ resource.name }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end space-x-4">
+        <button type="button" (click)="onCancel()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">
+          Cancelar
+        </button>
+        <button type="submit" [disabled]="roomForm.invalid" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 disabled:bg-gray-400">
+          {{ isEditMode ? "Salvar Alterações" : "Criar Sala" }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
